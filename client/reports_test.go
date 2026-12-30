@@ -13,7 +13,7 @@ import (
 func TestGetYearlyReports(t *testing.T) {
 	expected := models.ReportsResponse{
 		Reports: []models.ReportV1{
-			{Year: 2024, Period: 0, Revenues: 1000000},
+			{Year: 2024, Period: 0, Revenues: new(1000000.0)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -34,7 +34,7 @@ func TestGetYearlyReports(t *testing.T) {
 func TestGetR12Reports(t *testing.T) {
 	expected := models.ReportsResponse{
 		Reports: []models.ReportV1{
-			{Year: 2024, Period: 4, Revenues: 500000},
+			{Year: 2024, Period: 4, Revenues: new(500000.0)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -55,7 +55,7 @@ func TestGetR12Reports(t *testing.T) {
 func TestGetQuarterlyReports(t *testing.T) {
 	expected := models.ReportsResponse{
 		Reports: []models.ReportV1{
-			{Year: 2024, Period: 3, Revenues: 250000},
+			{Year: 2024, Period: 3, Revenues: new(250000.0)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -114,10 +114,10 @@ func reportsMaxCountHandler(t *testing.T, allReports []models.ReportV1) http.Han
 
 func TestGetYearlyReportsMaxCount(t *testing.T) {
 	allReports := []models.ReportV1{
-		{Year: 2024, Period: 0, Revenues: 400},
-		{Year: 2023, Period: 0, Revenues: 300},
-		{Year: 2022, Period: 0, Revenues: 200},
-		{Year: 2021, Period: 0, Revenues: 100},
+		{Year: 2024, Period: 0, Revenues: new(400.0)},
+		{Year: 2023, Period: 0, Revenues: new(300.0)},
+		{Year: 2022, Period: 0, Revenues: new(200.0)},
+		{Year: 2021, Period: 0, Revenues: new(100.0)},
 	}
 
 	mux := http.NewServeMux()
@@ -145,10 +145,10 @@ func TestGetYearlyReportsMaxCount(t *testing.T) {
 
 func TestGetR12ReportsMaxCount(t *testing.T) {
 	allReports := []models.ReportV1{
-		{Year: 2024, Period: 4, Revenues: 400},
-		{Year: 2023, Period: 4, Revenues: 300},
-		{Year: 2022, Period: 4, Revenues: 200},
-		{Year: 2021, Period: 4, Revenues: 100},
+		{Year: 2024, Period: 4, Revenues: new(400.0)},
+		{Year: 2023, Period: 4, Revenues: new(300.0)},
+		{Year: 2022, Period: 4, Revenues: new(200.0)},
+		{Year: 2021, Period: 4, Revenues: new(100.0)},
 	}
 
 	mux := http.NewServeMux()

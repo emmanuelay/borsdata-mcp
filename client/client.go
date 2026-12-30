@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"time"
 )
 
@@ -14,6 +15,8 @@ const (
 	defaultBaseURL = "https://apiservice.borsdata.se"
 	userAgent      = "borsdata-mcp/"
 )
+
+var pathSegment = regexp.MustCompile(`^[A-Za-z0-9]+$`)
 
 // Client is the Börsdata API client.
 type Client struct {
@@ -85,6 +88,17 @@ func unwrapURLError(err error) error {
 		return uerr.Err
 	}
 	return err
+}
+
+// checkPathSegments rejects caller-supplied path segments that are not plain
+// alphanumeric words, so they cannot change which endpoint is requested.
+func checkPathSegments(segments ...string) error {
+	for _, s := range segments {
+		if !pathSegment.MatchString(s) {
+			return fmt.Errorf("invalid value %q: only letters and digits are allowed", s)
+		}
+	}
+	return nil
 }
 
 // getJSON performs a GET request and unmarshals the JSON response into dest.

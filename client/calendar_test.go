@@ -41,7 +41,7 @@ func TestGetDividendCalendar(t *testing.T) {
 			{
 				InsID: 1,
 				Values: []models.DividendDateV1{
-					{AmountPaid: 5.0, CurrencyShortName: "SEK", DistributionFrequency: 1, ExcludingDate: "2025-04-01", DividendType: 0},
+					{AmountPaid: new(5.0), CurrencyShortName: "SEK", DistributionFrequency: new(1), ExcludingDate: "2025-04-01", DividendType: 0},
 				},
 			},
 		},
@@ -57,8 +57,8 @@ func TestGetDividendCalendar(t *testing.T) {
 	if len(result.List) != 1 {
 		t.Fatalf("expected 1 dividend calendar resp, got %d", len(result.List))
 	}
-	if result.List[0].Values[0].AmountPaid != 5.0 {
-		t.Errorf("expected amount paid 5.0, got %f", result.List[0].Values[0].AmountPaid)
+	if result.List[0].Values[0].AmountPaid == nil || *result.List[0].Values[0].AmountPaid != 5.0 {
+		t.Errorf("expected amount paid 5.0, got %v", result.List[0].Values[0].AmountPaid)
 	}
 	log.assertParam(t, "/v1/instruments/dividend/calendar", "authKey", "test-key")
 	log.assertParam(t, "/v1/instruments/dividend/calendar", "instList", "1")

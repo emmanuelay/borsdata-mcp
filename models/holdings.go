@@ -38,10 +38,11 @@ type ShortsRespV1 struct {
 	LastTransactionDate *string  `json:"lastTransactionDate"`
 	DtcSum              *float64 `json:"dtcSum"`
 	DtcAvg              *float64 `json:"dtcAvg"`
-	Trend1w             float64  `json:"trend1w"`
-	Trend1m             float64  `json:"trend1m"`
-	Trend3m             float64  `json:"trend3m"`
-	Trend6m             float64  `json:"trend6m"`
+	Trend1w             *float64 `json:"trend1w"`
+	Trend1m             *float64 `json:"trend1m"`
+	Trend3m             *float64 `json:"trend3m"`
+	Trend6m             *float64 `json:"trend6m"`
+	Error               string   `json:"error"`
 }
 
 // ShortHoldingsResponse is the top-level response from the short holdings endpoint.

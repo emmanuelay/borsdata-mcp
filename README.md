@@ -35,7 +35,7 @@ Byggd med [go-sdk](https://github.com/modelcontextprotocol/go-sdk).
 | `get_latest_stock_prices` | Senaste aktiekurser för alla instrument |
 | `get_stock_prices_by_date` | Aktiekurser för alla instrument på ett specifikt datum |
 | `get_reports` | Finansiella rapporter: årsredovisning, R12, kvartalsrapport |
-| `get_kpis_updated` | Uppdateringstidpunkter för nyckeltal |
+| `get_kpis_updated` | Tidpunkt för senaste nyckeltalsberäkningen |
 | `get_kpi_history` | Nyckeltalshistorik för ett instrument |
 | `get_kpi_screener` | Enskilt nyckeltalsvärde för ett specifikt instrument |
 | `get_kpi_list_screener` | Nyckeltalsvärde för alla instrument (screening/filtrering) |

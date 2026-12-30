@@ -44,8 +44,8 @@ func TestGetShortHoldings(t *testing.T) {
 				InsID:         1,
 				ShortsProc:    &shortsProc,
 				ShortsHolders: &shortsHolders,
-				Trend1w:       5.0,
-				Trend1m:       10.0,
+				Trend1w:       new(5.0),
+				Trend1m:       new(10.0),
 			},
 		},
 	}

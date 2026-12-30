@@ -32,7 +32,7 @@ func TestGetCountries(t *testing.T) {
 func TestGetMarkets(t *testing.T) {
 	expected := models.MarketsResponse{
 		Markets: []models.MarketV1{
-			{ID: 1, Name: "Large Cap", CountryID: 1},
+			{ID: 1, Name: "Large Cap", CountryID: new(1)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
