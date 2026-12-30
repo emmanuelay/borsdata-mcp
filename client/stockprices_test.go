@@ -9,8 +9,8 @@ import (
 func TestGetStockPrices(t *testing.T) {
 	expected := models.StockPricesResponse{
 		StockPricesList: []models.StockPriceV1{
-			{D: "2025-01-15", C: 100.5, H: 102.0, L: 99.0, O: 100.0, V: 50000},
-			{D: "2025-01-14", C: 99.5, H: 101.0, L: 98.0, O: 99.0, V: 45000},
+			{D: "2025-01-15", C: 100.5, H: new(102.0), L: new(99.0), O: new(100.0), V: new(int64(50000))},
+			{D: "2025-01-14", C: 99.5, H: new(101.0), L: new(98.0), O: new(99.0), V: new(int64(45000))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -30,7 +30,7 @@ func TestGetStockPrices(t *testing.T) {
 func TestGetStockPricesDateRange(t *testing.T) {
 	expected := models.StockPricesResponse{
 		StockPricesList: []models.StockPriceV1{
-			{D: "2025-01-15", C: 100.5, H: 102.0, L: 99.0, O: 100.0, V: 50000},
+			{D: "2025-01-15", C: 100.5, H: new(102.0), L: new(99.0), O: new(100.0), V: new(int64(50000))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -52,7 +52,7 @@ func TestGetStockPricesDateRange(t *testing.T) {
 func TestGetLatestStockPrices(t *testing.T) {
 	expected := models.StockPricesLastResponse{
 		StockPricesList: []models.StockPriceLastV1{
-			{I: 1, D: "2025-01-15", C: 100.5, H: 102.0, L: 99.0, O: 100.0, V: 50000},
+			{I: 1, D: "2025-01-15", C: 100.5, H: new(102.0), L: new(99.0), O: new(100.0), V: new(int64(50000))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -72,7 +72,7 @@ func TestGetLatestStockPrices(t *testing.T) {
 func TestGetStockPricesByDate(t *testing.T) {
 	expected := models.StockPricesDateResponse{
 		StockPricesList: []models.StockPriceDateV1{
-			{I: 1, D: "2025-01-15", C: 100.5, H: 102.0, L: 99.0, O: 100.0, V: 50000},
+			{I: 1, D: "2025-01-15", C: 100.5, H: new(102.0), L: new(99.0), O: new(100.0), V: new(int64(50000))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -93,7 +93,7 @@ func TestGetStockPricesByDate(t *testing.T) {
 func TestGetGlobalLatestStockPrices(t *testing.T) {
 	expected := models.StockPricesLastResponse{
 		StockPricesList: []models.StockPriceLastV1{
-			{I: 100, D: "2025-01-15", C: 230.5, H: 232.0, L: 229.0, O: 230.0, V: 1000000},
+			{I: 100, D: "2025-01-15", C: 230.5, H: new(232.0), L: new(229.0), O: new(230.0), V: new(int64(1000000))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -113,7 +113,7 @@ func TestGetGlobalLatestStockPrices(t *testing.T) {
 func TestGetGlobalStockPricesByDate(t *testing.T) {
 	expected := models.StockPricesDateResponse{
 		StockPricesList: []models.StockPriceDateV1{
-			{I: 100, D: "2025-01-15", C: 230.5, H: 232.0, L: 229.0, O: 230.0, V: 1000000},
+			{I: 100, D: "2025-01-15", C: 230.5, H: new(232.0), L: new(229.0), O: new(230.0), V: new(int64(1000000))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -133,11 +133,11 @@ func TestGetGlobalStockPricesByDate(t *testing.T) {
 
 func TestGetStockPricesMaxCount(t *testing.T) {
 	allPrices := []models.StockPriceV1{
-		{D: "2025-01-15", C: 105.0, H: 106.0, L: 104.0, O: 104.5, V: 50000},
-		{D: "2025-01-14", C: 104.0, H: 105.0, L: 103.0, O: 103.5, V: 45000},
-		{D: "2025-01-13", C: 103.0, H: 104.0, L: 102.0, O: 102.5, V: 40000},
-		{D: "2025-01-10", C: 102.0, H: 103.0, L: 101.0, O: 101.5, V: 35000},
-		{D: "2025-01-09", C: 101.0, H: 102.0, L: 100.0, O: 100.5, V: 30000},
+		{D: "2025-01-15", C: 105.0, H: new(106.0), L: new(104.0), O: new(104.5), V: new(int64(50000))},
+		{D: "2025-01-14", C: 104.0, H: new(105.0), L: new(103.0), O: new(103.5), V: new(int64(45000))},
+		{D: "2025-01-13", C: 103.0, H: new(104.0), L: new(102.0), O: new(102.5), V: new(int64(40000))},
+		{D: "2025-01-10", C: 102.0, H: new(103.0), L: new(101.0), O: new(101.5), V: new(int64(35000))},
+		{D: "2025-01-09", C: 101.0, H: new(102.0), L: new(100.0), O: new(100.5), V: new(int64(30000))},
 	}
 
 	_, c := newTestServer(t, map[string]any{

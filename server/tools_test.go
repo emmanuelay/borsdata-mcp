@@ -1,6 +1,9 @@
 package server
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestPaginate(t *testing.T) {
 	items := []int{1, 2, 3, 4, 5}
@@ -14,6 +17,7 @@ func TestPaginate(t *testing.T) {
 		{"last partial page", 4, 2, []int{5}},
 		{"offset past end", 5, 2, nil},
 		{"negative offset is clamped to zero", -1, 2, []int{1, 2}},
+		{"huge limit does not overflow", 1, math.MaxInt, []int{2, 3, 4, 5}},
 		{"negative limit yields empty page", 0, -3, []int{}},
 	}
 	for _, tt := range tests {

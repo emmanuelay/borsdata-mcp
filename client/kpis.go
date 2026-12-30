@@ -18,8 +18,11 @@ func (c *Client) GetKpisUpdated() (*models.KpisCalcUpdatedResponse, error) {
 
 // GetKpiHistory returns KPI history for an instrument and KPI.
 // reportType: year, r12, or quarter
-// priceType: mean, high, low, latest
+// priceType: mean, high, or low
 func (c *Client) GetKpiHistory(insID int64, kpiID int, reportType, priceType string, maxCount int) (*models.KpisHistoryResponse, error) {
+	if err := checkPathSegments(reportType, priceType); err != nil {
+		return nil, err
+	}
 	params := url.Values{}
 	if maxCount > 0 {
 		params.Set("maxCount", fmt.Sprintf("%d", maxCount))
@@ -33,9 +36,12 @@ func (c *Client) GetKpiHistory(insID int64, kpiID int, reportType, priceType str
 }
 
 // GetKpiScreener returns a single KPI value for an instrument.
-// calcGroup: 1month, 3month, 1year, 3year, 5year, 7year, 10year, 15year, last, quarter
-// calcType: mean, high, low, sum, latest, count
+// calcGroup and calcType must be a documented pair for the KPI, e.g. last/latest or 5year/mean:
+// https://github.com/Borsdata-Sweden/API/wiki/KPI-Screener
 func (c *Client) GetKpiScreener(insID int64, kpiID int, calcGroup, calcType string) (*models.KpiScreenerResponse, error) {
+	if err := checkPathSegments(calcGroup, calcType); err != nil {
+		return nil, err
+	}
 	var resp models.KpiScreenerResponse
 	path := fmt.Sprintf("/v1/instruments/%d/kpis/%d/%s/%s", insID, kpiID, calcGroup, calcType)
 	if err := c.getJSON(path, nil, &resp); err != nil {
@@ -45,9 +51,12 @@ func (c *Client) GetKpiScreener(insID int64, kpiID int, calcGroup, calcType stri
 }
 
 // GetKpiListScreener returns a KPI value for all instruments.
-// calcGroup: 1month, 3month, 1year, 3year, 5year, 7year, 10year, 15year, last, quarter
-// calcType: mean, high, low, sum, latest, count
+// calcGroup and calcType must be a documented pair for the KPI, e.g. last/latest or 5year/mean:
+// https://github.com/Borsdata-Sweden/API/wiki/KPI-Screener
 func (c *Client) GetKpiListScreener(kpiID int, calcGroup, calcType string) (*models.KpisAllCompResponse, error) {
+	if err := checkPathSegments(calcGroup, calcType); err != nil {
+		return nil, err
+	}
 	var resp models.KpisAllCompResponse
 	path := fmt.Sprintf("/v1/instruments/kpis/%d/%s/%s", kpiID, calcGroup, calcType)
 	if err := c.getJSON(path, nil, &resp); err != nil {
@@ -59,6 +68,9 @@ func (c *Client) GetKpiListScreener(kpiID int, calcGroup, calcType string) (*mod
 // GetGlobalKpiListScreener returns a KPI value for all global instruments.
 // Requires Pro+ API access.
 func (c *Client) GetGlobalKpiListScreener(kpiID int, calcGroup, calcType string) (*models.KpisAllCompResponse, error) {
+	if err := checkPathSegments(calcGroup, calcType); err != nil {
+		return nil, err
+	}
 	var resp models.KpisAllCompResponse
 	path := fmt.Sprintf("/v1/instruments/global/kpis/%d/%s/%s", kpiID, calcGroup, calcType)
 	if err := c.getJSON(path, nil, &resp); err != nil {
@@ -70,6 +82,9 @@ func (c *Client) GetGlobalKpiListScreener(kpiID int, calcGroup, calcType string)
 // GetKpiSummary returns KPI summary for an instrument.
 // reportType: year, r12, or quarter
 func (c *Client) GetKpiSummary(insID int64, reportType string, maxCount int) (*models.KpisSummaryResponse, error) {
+	if err := checkPathSegments(reportType); err != nil {
+		return nil, err
+	}
 	params := url.Values{}
 	if maxCount > 0 {
 		params.Set("maxCount", fmt.Sprintf("%d", maxCount))

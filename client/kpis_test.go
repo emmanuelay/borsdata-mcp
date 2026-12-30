@@ -13,8 +13,8 @@ import (
 func TestGetKpiHistory(t *testing.T) {
 	expected := models.KpisHistoryResponse{
 		Values: []models.KpiHistoryV1{
-			{Y: 2024, P: 1, V: 15.5},
-			{Y: 2024, P: 2, V: 16.0},
+			{Y: 2024, P: 1, V: new(15.5)},
+			{Y: 2024, P: 2, V: new(16.0)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -38,7 +38,7 @@ func TestGetKpiSummary(t *testing.T) {
 		ReportType: "year",
 		Kpis: []models.KpisSummaryGroupV1{
 			{KpiID: 1, Values: []models.KpisSummaryValueV1{
-				{Y: 2025, P: 4, V: 2.22},
+				{Y: 2025, P: 4, V: new(2.22)},
 			}},
 		},
 	}
@@ -59,11 +59,11 @@ func TestGetKpiSummary(t *testing.T) {
 
 func TestGetKpiSummaryMaxCount(t *testing.T) {
 	allKpis := []models.KpisSummaryGroupV1{
-		{KpiID: 1, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: 10.0}}},
-		{KpiID: 2, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: 20.0}}},
-		{KpiID: 3, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: 30.0}}},
-		{KpiID: 4, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: 40.0}}},
-		{KpiID: 5, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: 50.0}}},
+		{KpiID: 1, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: new(10.0)}}},
+		{KpiID: 2, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: new(20.0)}}},
+		{KpiID: 3, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: new(30.0)}}},
+		{KpiID: 4, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: new(40.0)}}},
+		{KpiID: 5, Values: []models.KpisSummaryValueV1{{Y: 2025, P: 4, V: new(50.0)}}},
 	}
 
 	mux := http.NewServeMux()
@@ -102,22 +102,22 @@ func TestGetKpiSummaryMaxCount(t *testing.T) {
 func TestGetGlobalKpiListScreener(t *testing.T) {
 	expected := models.KpisAllCompResponse{
 		Values: []models.KpiAllCompV1{
-			{I: 100, N: 25.5},
-			{I: 101, N: 30.0},
+			{I: 100, N: new(25.5)},
+			{I: 101, N: new(30.0)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
-		"/v1/instruments/global/kpis/2/last/mean": expected,
+		"/v1/instruments/global/kpis/2/last/latest": expected,
 	})
 
-	result, err := c.GetGlobalKpiListScreener(2, "last", "mean")
+	result, err := c.GetGlobalKpiListScreener(2, "last", "latest")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if len(result.Values) != 2 {
 		t.Fatalf("expected 2 KPI values, got %d", len(result.Values))
 	}
-	log.assertParam(t, "/v1/instruments/global/kpis/2/last/mean", "authKey", "test-key")
+	log.assertParam(t, "/v1/instruments/global/kpis/2/last/latest", "authKey", "test-key")
 }
 
 func TestGetKpiScreenerStringValue(t *testing.T) {

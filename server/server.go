@@ -59,27 +59,27 @@ func registerTools(s *mcp.Server, h *handlers) {
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "get_reports",
-		Description: "Get financial reports for an instrument. Supports yearly, R12 (rolling 12 months), and quarterly reports.",
+		Description: "Get financial reports for an instrument. Includes income statement, balance sheet, and cash flow. Supports yearly, R12 (rolling 12 months), and quarterly reports. Figures are null when not reported.",
 	}, h.getReports)
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "get_kpis_updated",
-		Description: "Get update timestamps for KPI calculations. Shows when KPIs were last recalculated for each instrument.",
+		Description: "Get the timestamp of the last KPI calculation. One timestamp covers all instruments.",
 	}, h.getKpisUpdated)
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "get_kpi_history",
-		Description: "Get KPI history for an instrument. Supports configurable report type (year/r12/quarter) and price type (mean/high/low/latest).",
+		Description: "Get KPI history for an instrument. Supports configurable report type (year/r12/quarter) and price type (mean/high/low).",
 	}, h.getKpiHistory)
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "get_kpi_screener",
-		Description: "Get a single KPI value for a specific instrument. calc_group must be one of: 1year, 3year, 5year, 7year, 10year, 15year. Other values like 'last' or 'quarter' are not supported and will return 400.",
+		Description: "Get a single KPI value for a specific instrument. Defaults to the latest value (calc_group last, calc_type latest). For historical aggregates use a year group with mean, high, low, sum, or cagr, e.g. 5year/mean. Not every KPI supports every pair, and unsupported pairs such as last/mean for P/E return an error. n is null when the instrument has no value.",
 	}, h.getKpiScreener)
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "get_kpi_list_screener",
-		Description: "Get a specific KPI value for all instruments. Useful for screening/filtering instruments by a KPI. calc_group must be one of: 1year, 3year, 5year, 7year, 10year, 15year. Other values like 'last' or 'quarter' are not supported and will return 400. Use scope 'global' for non-Nordic instruments (requires Pro+).",
+		Description: "Get a specific KPI value for all instruments. Useful for screening/filtering instruments by a KPI. Defaults to the latest value (calc_group last, calc_type latest). For historical aggregates use a year group with mean, high, low, sum, or cagr, e.g. 5year/mean. Not every KPI supports every pair, and unsupported pairs such as last/mean for P/E return an error. n is null when the instrument has no value. Use scope 'global' for non-Nordic instruments (requires Pro+).",
 	}, h.getKpiListScreener)
 
 	mcp.AddTool(s, &mcp.Tool{

@@ -8,7 +8,7 @@ import (
 )
 
 // GetStockPrices returns stock prices for an instrument.
-// The API does not support server-side limiting, so results are truncated client-side.
+// The API can only limit by number of years, so results are truncated to maxCount entries client-side.
 func (c *Client) GetStockPrices(insID int64, maxCount int) (*models.StockPricesResponse, error) {
 	var resp models.StockPricesResponse
 	path := fmt.Sprintf("/v1/instruments/%d/stockprices", insID)
@@ -22,10 +22,15 @@ func (c *Client) GetStockPrices(insID int64, maxCount int) (*models.StockPricesR
 }
 
 // GetStockPricesDateRange returns stock prices for an instrument within a date range.
+// Either from or to may be empty to leave that end of the range open.
 func (c *Client) GetStockPricesDateRange(insID int64, from, to string) (*models.StockPricesResponse, error) {
 	params := url.Values{}
-	params.Set("from", from)
-	params.Set("to", to)
+	if from != "" {
+		params.Set("from", from)
+	}
+	if to != "" {
+		params.Set("to", to)
+	}
 	var resp models.StockPricesResponse
 	path := fmt.Sprintf("/v1/instruments/%d/stockprices", insID)
 	if err := c.getJSON(path, params, &resp); err != nil {

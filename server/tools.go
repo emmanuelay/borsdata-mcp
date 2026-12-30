@@ -30,11 +30,44 @@ func paginate[T any](items []T, offset, limit int) []T {
 	if offset >= len(items) {
 		return nil
 	}
-	end := offset + limit
-	if end > len(items) {
-		end = len(items)
+	// Compare against the remaining length: offset+limit could overflow.
+	return items[offset : offset+min(limit, len(items)-offset)]
+}
+
+// countOrDefault returns n, or def when n is unset or negative.
+func countOrDefault(n, def int) int {
+	if n <= 0 {
+		return def
 	}
-	return items[offset:end]
+	return n
+}
+
+// dateOnly returns the YYYY-MM-DD part of an API timestamp such as 2025-01-31T00:00:00.
+func dateOnly(s string) string {
+	if len(s) > len("2006-01-02") {
+		return s[:len("2006-01-02")]
+	}
+	return s
+}
+
+// screenerCalc fills in whichever of calcGroup and calcType is missing,
+// defaulting to the latest value (last/latest).
+func screenerCalc(calcGroup, calcType string) (string, string) {
+	if calcGroup == "" {
+		if calcType == "" || strings.EqualFold(calcType, "latest") {
+			calcGroup = "last"
+		} else {
+			calcGroup = "1year"
+		}
+	}
+	if calcType == "" {
+		if strings.EqualFold(calcGroup, "last") {
+			calcType = "latest"
+		} else {
+			calcType = "mean"
+		}
+	}
+	return calcGroup, calcType
 }
 
 type handlers struct {
@@ -139,9 +172,9 @@ func (h *handlers) searchInstruments(ctx context.Context, request *mcp.CallToolR
 
 type stockPricesInput struct {
 	InstrumentID int64  `json:"instrument_id" jsonschema:"The instrument ID"`
-	MaxCount     int    `json:"max_count,omitempty" jsonschema:"Maximum number of price entries to return (default: 20)"`
-	From         string `json:"from,omitempty" jsonschema:"Start date in YYYY-MM-DD format (optional)"`
-	To           string `json:"to,omitempty" jsonschema:"End date in YYYY-MM-DD format (optional)"`
+	MaxCount     int    `json:"max_count,omitempty" jsonschema:"Maximum number of price entries to return (default: 20). Not applied when from or to is set"`
+	From         string `json:"from,omitempty" jsonschema:"Start date in YYYY-MM-DD format (optional, can be used without to)"`
+	To           string `json:"to,omitempty" jsonschema:"End date in YYYY-MM-DD format (optional, can be used without from)"`
 }
 
 func (h *handlers) getStockPrices(ctx context.Context, request *mcp.CallToolRequest, input stockPricesInput) (*mcp.CallToolResult, any, error) {
@@ -149,7 +182,7 @@ func (h *handlers) getStockPrices(ctx context.Context, request *mcp.CallToolRequ
 		return errorResult("instrument_id is required"), nil, nil
 	}
 
-	if input.From != "" && input.To != "" {
+	if input.From != "" || input.To != "" {
 		resp, err := h.client.GetStockPricesDateRange(input.InstrumentID, input.From, input.To)
 		if err != nil {
 			return errorResult(fmt.Sprintf("Failed to get stock prices: %v", err)), nil, nil
@@ -157,10 +190,7 @@ func (h *handlers) getStockPrices(ctx context.Context, request *mcp.CallToolRequ
 		return textResult(resp.StockPricesList), nil, nil
 	}
 
-	maxCount := input.MaxCount
-	if maxCount == 0 {
-		maxCount = 20
-	}
+	maxCount := countOrDefault(input.MaxCount, 20)
 	resp, err := h.client.GetStockPrices(input.InstrumentID, maxCount)
 	if err != nil {
 		return errorResult(fmt.Sprintf("Failed to get stock prices: %v", err)), nil, nil
@@ -220,10 +250,7 @@ func (h *handlers) getReports(ctx context.Context, request *mcp.CallToolRequest,
 		reportType = "all"
 	}
 
-	maxCount := input.MaxCount
-	if maxCount == 0 {
-		maxCount = 10
-	}
+	maxCount := countOrDefault(input.MaxCount, 10)
 
 	switch reportType {
 	case "year":
@@ -260,14 +287,14 @@ func (h *handlers) getKpisUpdated(ctx context.Context, request *mcp.CallToolRequ
 	if err != nil {
 		return errorResult(fmt.Sprintf("Failed to get KPIs updated: %v", err)), nil, nil
 	}
-	return textResult(resp.Instruments), nil, nil
+	return textResult(resp), nil, nil
 }
 
 type kpiHistoryInput struct {
 	InstrumentID int64  `json:"instrument_id" jsonschema:"The instrument ID"`
 	KpiID        int    `json:"kpi_id" jsonschema:"The KPI ID (use get_metadata with type kpis to list available KPIs)"`
-	ReportType   string `json:"report_type,omitempty" jsonschema:"Report type: year, r12, or quarter (default: quarter)"`
-	PriceType    string `json:"price_type,omitempty" jsonschema:"Price type: mean, high, low, or latest (default: mean)"`
+	ReportType   string `json:"report_type,omitempty" jsonschema:"Report type: year, r12, or quarter (default: r12). Valuation KPIs such as P/E have no quarter history"`
+	PriceType    string `json:"price_type,omitempty" jsonschema:"Price type: mean, high, or low (default: mean)"`
 	MaxCount     int    `json:"max_count,omitempty" jsonschema:"Maximum number of history entries to return (default: API default)"`
 }
 
@@ -278,7 +305,7 @@ func (h *handlers) getKpiHistory(ctx context.Context, request *mcp.CallToolReque
 
 	reportType := input.ReportType
 	if reportType == "" {
-		reportType = "quarter"
+		reportType = "r12"
 	}
 	priceType := input.PriceType
 	if priceType == "" {
@@ -295,22 +322,15 @@ func (h *handlers) getKpiHistory(ctx context.Context, request *mcp.CallToolReque
 type kpiScreenerInput struct {
 	InstrumentID int64  `json:"instrument_id" jsonschema:"The instrument ID"`
 	KpiID        int    `json:"kpi_id" jsonschema:"The KPI ID"`
-	CalcGroup    string `json:"calc_group,omitempty" jsonschema:"Calculation group: 1year, 3year, 5year, 7year, 10year, or 15year (default: 1year)"`
-	CalcType     string `json:"calc_type,omitempty" jsonschema:"Calculation type: mean, high, low, sum, latest, or count (default: mean)"`
+	CalcGroup    string `json:"calc_group,omitempty" jsonschema:"Calculation group (period): last, 1year, 3year, 5year, 7year, 10year, or 15year for most KPIs; price performance KPIs also use e.g. 1week, 1month, 3month, 6month (default: last)"`
+	CalcType     string `json:"calc_type,omitempty" jsonschema:"Calculation type: latest (with calc_group last), or mean, high, low, sum, cagr (with a year group), or return (price performance). Default: latest for last, otherwise mean"`
 }
 
 func (h *handlers) getKpiScreener(ctx context.Context, request *mcp.CallToolRequest, input kpiScreenerInput) (*mcp.CallToolResult, any, error) {
 	if input.InstrumentID == 0 || input.KpiID == 0 {
 		return errorResult("instrument_id and kpi_id are required"), nil, nil
 	}
-	calcGroup := input.CalcGroup
-	if calcGroup == "" {
-		calcGroup = "1year"
-	}
-	calcType := input.CalcType
-	if calcType == "" {
-		calcType = "mean"
-	}
+	calcGroup, calcType := screenerCalc(input.CalcGroup, input.CalcType)
 	resp, err := h.client.GetKpiScreener(input.InstrumentID, input.KpiID, calcGroup, calcType)
 	if err != nil {
 		return errorResult(fmt.Sprintf("Failed to get KPI screener: %v", err)), nil, nil
@@ -320,8 +340,8 @@ func (h *handlers) getKpiScreener(ctx context.Context, request *mcp.CallToolRequ
 
 type kpiListScreenerInput struct {
 	KpiID     int    `json:"kpi_id" jsonschema:"The KPI ID"`
-	CalcGroup string `json:"calc_group,omitempty" jsonschema:"Calculation group: 1year, 3year, 5year, 7year, 10year, or 15year (default: 1year)"`
-	CalcType  string `json:"calc_type,omitempty" jsonschema:"Calculation type: mean, high, low, sum, latest, or count (default: mean)"`
+	CalcGroup string `json:"calc_group,omitempty" jsonschema:"Calculation group (period): last, 1year, 3year, 5year, 7year, 10year, or 15year for most KPIs; price performance KPIs also use e.g. 1week, 1month, 3month, 6month (default: last)"`
+	CalcType  string `json:"calc_type,omitempty" jsonschema:"Calculation type: latest (with calc_group last), or mean, high, low, sum, cagr (with a year group), or return (price performance). Default: latest for last, otherwise mean"`
 	Scope     string `json:"scope,omitempty" jsonschema:"Market scope: nordic or global (default: nordic)"`
 }
 
@@ -329,14 +349,7 @@ func (h *handlers) getKpiListScreener(ctx context.Context, request *mcp.CallTool
 	if input.KpiID == 0 {
 		return errorResult("kpi_id is required"), nil, nil
 	}
-	calcGroup := input.CalcGroup
-	if calcGroup == "" {
-		calcGroup = "1year"
-	}
-	calcType := input.CalcType
-	if calcType == "" {
-		calcType = "mean"
-	}
+	calcGroup, calcType := screenerCalc(input.CalcGroup, input.CalcType)
 	var resp *models.KpisAllCompResponse
 	var err error
 	if isGlobal(input.Scope) {
@@ -366,10 +379,7 @@ func (h *handlers) getKpiSummary(ctx context.Context, request *mcp.CallToolReque
 		reportType = "year"
 	}
 
-	maxCount := input.MaxCount
-	if maxCount == 0 {
-		maxCount = 10
-	}
+	maxCount := countOrDefault(input.MaxCount, 10)
 
 	resp, err := h.client.GetKpiSummary(input.InstrumentID, reportType, maxCount)
 	if err != nil {
@@ -421,10 +431,10 @@ func (h *handlers) getInsiderHoldings(ctx context.Context, request *mcp.CallTool
 			if input.MinAmount > 0 && math.Abs(v.Amount) < input.MinAmount {
 				continue
 			}
-			if input.From != "" && v.TransactionDate < input.From {
+			if input.From != "" && dateOnly(v.TransactionDate) < input.From {
 				continue
 			}
-			if input.To != "" && v.TransactionDate > input.To {
+			if input.To != "" && dateOnly(v.TransactionDate) > input.To {
 				continue
 			}
 			filtered = append(filtered, v)
@@ -497,10 +507,7 @@ func (h *handlers) getBuybackHoldings(ctx context.Context, request *mcp.CallTool
 	if err != nil {
 		return errorResult(fmt.Sprintf("Failed to get buyback holdings: %v", err)), nil, nil
 	}
-	maxCount := input.MaxCount
-	if maxCount == 0 {
-		maxCount = 20
-	}
+	maxCount := countOrDefault(input.MaxCount, 20)
 	for i := range resp.List {
 		if len(resp.List[i].Values) > maxCount {
 			resp.List[i].Values = resp.List[i].Values[:maxCount]
@@ -517,10 +524,7 @@ func (h *handlers) getReportCalendar(ctx context.Context, request *mcp.CallToolR
 	if err != nil {
 		return errorResult(fmt.Sprintf("Failed to get report calendar: %v", err)), nil, nil
 	}
-	maxCount := input.MaxCount
-	if maxCount == 0 {
-		maxCount = 20
-	}
+	maxCount := countOrDefault(input.MaxCount, 20)
 	for i := range resp.List {
 		if len(resp.List[i].Values) > maxCount {
 			resp.List[i].Values = resp.List[i].Values[:maxCount]
@@ -537,10 +541,7 @@ func (h *handlers) getDividendCalendar(ctx context.Context, request *mcp.CallToo
 	if err != nil {
 		return errorResult(fmt.Sprintf("Failed to get dividend calendar: %v", err)), nil, nil
 	}
-	maxCount := input.MaxCount
-	if maxCount == 0 {
-		maxCount = 20
-	}
+	maxCount := countOrDefault(input.MaxCount, 20)
 	for i := range resp.List {
 		if len(resp.List[i].Values) > maxCount {
 			resp.List[i].Values = resp.List[i].Values[:maxCount]

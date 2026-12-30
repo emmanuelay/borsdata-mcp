@@ -196,7 +196,10 @@ func TestIntegrationGetKpiScreener(t *testing.T) {
 	if result.Value.I != insID {
 		t.Fatalf("expected value.i=%d, got %d", insID, result.Value.I)
 	}
-	t.Logf("KPI screener: insID=%d, kpiID=%d, value=%.4f", result.Value.I, result.KpiID, result.Value.N)
+	if result.Value.N == nil {
+		t.Fatal("expected a numeric value")
+	}
+	t.Logf("KPI screener: insID=%d, kpiID=%d, value=%.4f", result.Value.I, result.KpiID, *result.Value.N)
 }
 
 func TestIntegrationGetKpiListScreener(t *testing.T) {

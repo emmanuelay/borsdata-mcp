@@ -15,8 +15,8 @@ type CountriesResponse struct {
 type MarketV1 struct {
 	ID           int    `json:"id"`
 	Name         string `json:"name"`
-	CountryID    int    `json:"countryId"`
-	IsIndex      bool   `json:"isIndex"`
+	CountryID    *int   `json:"countryId"`
+	IsIndex      *bool  `json:"isIndex"`
 	ExchangeName string `json:"exchangeName"`
 }
 
@@ -49,10 +49,12 @@ type BranchesResponse struct {
 }
 
 // ReportMetadataV1 represents metadata for a financial report field, including its Swedish and English names.
+// "reportPropery" is misspelled in the API itself.
 type ReportMetadataV1 struct {
-	ReportID int    `json:"reportId"`
-	NameSv   string `json:"nameSv"`
-	NameEn   string `json:"nameEn"`
+	ReportProperty string `json:"reportPropery"`
+	NameSv         string `json:"nameSv"`
+	NameEn         string `json:"nameEn"`
+	Format         string `json:"format"`
 }
 
 // ReportMetadataResponse is the top-level response from the report metadata endpoint.

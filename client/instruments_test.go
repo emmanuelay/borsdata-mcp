@@ -9,8 +9,8 @@ import (
 func TestGetInstruments(t *testing.T) {
 	expected := models.InstrumentsResponse{
 		Instruments: []models.InstrumentV1{
-			{InsID: 1, Name: "TestCompany", Ticker: "TEST", MarketID: 1, SectorID: 1, BranchID: 1, CountryID: 1},
-			{InsID: 2, Name: "AnotherCompany", Ticker: "AC", MarketID: 2, SectorID: 2, BranchID: 2, CountryID: 1},
+			{InsID: 1, Name: "TestCompany", Ticker: "TEST", MarketID: 1, SectorID: new(1), BranchID: new(1), CountryID: new(1)},
+			{InsID: 2, Name: "AnotherCompany", Ticker: "AC", MarketID: 2, SectorID: new(2), BranchID: new(2), CountryID: new(1)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -33,7 +33,7 @@ func TestGetInstruments(t *testing.T) {
 func TestGetInstrumentsUpdated(t *testing.T) {
 	expected := models.InstrumentsUpdatedResponse{
 		Instruments: []models.InstrumentUpdatedV1{
-			{InsID: 1, UpdatedDate: "2025-01-15"},
+			{InsID: 1, UpdatedAt: "2025-01-15"},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -53,7 +53,7 @@ func TestGetInstrumentsUpdated(t *testing.T) {
 func TestGetStockSplits(t *testing.T) {
 	expected := models.StockSplitsResponse{
 		StockSplits: []models.StockSplitV1{
-			{InsID: 1, SplitDate: "2024-06-01", SplitType: "split", Ratio: 2.0},
+			{InsID: 1, SplitDate: "2024-06-01", SplitType: "split", Ratio: new(models.SplitRatio("2:1"))},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
@@ -73,8 +73,8 @@ func TestGetStockSplits(t *testing.T) {
 func TestGetGlobalInstruments(t *testing.T) {
 	expected := models.InstrumentsResponse{
 		Instruments: []models.InstrumentV1{
-			{InsID: 100, Name: "Apple Inc", Ticker: "AAPL", MarketID: 10, SectorID: 5, BranchID: 5, CountryID: 10},
-			{InsID: 101, Name: "Microsoft Corp", Ticker: "MSFT", MarketID: 10, SectorID: 5, BranchID: 5, CountryID: 10},
+			{InsID: 100, Name: "Apple Inc", Ticker: "AAPL", MarketID: 10, SectorID: new(5), BranchID: new(5), CountryID: new(10)},
+			{InsID: 101, Name: "Microsoft Corp", Ticker: "MSFT", MarketID: 10, SectorID: new(5), BranchID: new(5), CountryID: new(10)},
 		},
 	}
 	log, c := newTestServer(t, map[string]any{
